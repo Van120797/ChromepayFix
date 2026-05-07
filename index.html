@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ChromePay — Crypto Payments That Think For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050508;
+    --surface: #0e0e16;
+    --card: #13131f;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0f0ff;
+    --muted: #7a7a9a;
+    --grad1: #a020f0;
+    --grad2: #00d4ff;
+    --grad-mid: #5a6cf0;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── LOGO SVG ─── */
+  .logo-svg { width: 36px; height: 36px; flex-shrink: 0; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    background: rgba(5,5,8,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo span {
+    font-family: var(--font-head);
+    font-weight: 700; font-size: 1.15rem;
+    background: linear-gradient(90deg, var(--grad1), var(--grad2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .nav-links {
+    display: none;
+    gap: 28px; list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.9rem;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+
+  .btn-signin {
+    background: linear-gradient(135deg, var(--grad1), var(--grad2));
+    color: #fff; border: none; border-radius: 10px;
+    padding: 9px 18px; font-family: var(--font-body);
+    font-size: 0.85rem; font-weight: 500; cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hamburger {
+    display: flex; flex-direction: column; gap: 5px;
+    background: none; border: none; cursor: pointer; padding: 4px;
+  }
+  .hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: var(--muted); border-radius: 2px;
+    transition: .3s;
+  }
+
+  /* ─── MOBILE MENU ─── */
+  .mobile-menu {
+    display: none;
+    position: fixed; inset: 0; z-index: 99;
+    background: rgba(5,5,8,0.97);
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 32px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: var(--font-head);
+    font-size: 1.8rem; font-weight: 700;
+    color: var(--muted); text-decoration: none;
+    transition: color .2s;
+  }
+  .mobile-menu a:hover { color: var(--text); }
+  .mobile-close {
+    position: absolute; top: 20px; right: 20px;
+    background: none; border: none; color: var(--muted);
+    font-size: 2rem; cursor: pointer; line-height: 1;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center;
+    padding: 110px 24px 60px;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(160,32,240,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute; top: 30%; left: 60%;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(160,32,240,0.12);
+    border: 1px solid rgba(160,32,240,0.3);
+    border-radius: 100px; padding: 6px 14px;
+    font-size: 0.75rem; color: #c07af0; margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--grad1); animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.2rem, 9vw, 4.5rem);
+    font-weight: 800; line-height: 1.1;
+    margin-bottom: 20px; letter-spacing: -0.02em;
+  }
+
+  .gradient-text {
+    background: linear-gradient(90deg, var(--grad1), var(--grad2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: clamp(0.95rem, 3vw, 1.1rem);
+    color: var(--muted); max-width: 520px;
+    margin: 0 auto 36px; line-height: 1.7;
+  }
+
+  .hero-btns {
+    display: flex; flex-direction: column; gap: 12px;
+    width: 100%; max-width: 320px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--grad1), var(--grad2));
+    color: #fff; border: none; border-radius: 12px;
+    padding: 15px 28px; font-family: var(--font-head);
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    transition: opacity .2s, transform .2s;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px 28px;
+    font-family: var(--font-head);
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+    transition: border-color .2s, transform .2s;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-1px); }
+
+  /* ─── STATS ─── */
+  .stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; padding: 0 20px 48px;
+    max-width: 500px; margin: 0 auto;
+    width: 100%;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px 16px; text-align: center;
+  }
+  .stat-value {
+    font-family: var(--font-head);
+    font-size: 1.6rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--grad1), var(--grad2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  /* ─── MARQUEE ─── */
+  .marquee-section { padding: 16px 0 48px; overflow: hidden; }
+  .marquee-label {
+    text-align: center; font-size: 0.75rem;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .1em;
+    margin-bottom: 16px;
+  }
+  .marquee-track {
+    display: flex; gap: 12px;
+    animation: marquee 22s linear infinite;
+    width: max-content;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .chain-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px; padding: 8px 16px;
+    font-size: 0.8rem; white-space: nowrap;
+    color: var(--muted);
+  }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 56px 20px; max-width: 640px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: .12em;
+    color: var(--grad2); font-weight: 600; margin-bottom: 12px;
+  }
+  h2 {
+    font-family: var(--font-head);
+    font-size: clamp(1.8rem, 6vw, 2.8rem);
+    font-weight: 800; line-height: 1.15;
+    letter-spacing: -0.02em; margin-bottom: 16px;
+  }
+  .section-sub { color: var(--muted); font-size: 0.95rem; max-width: 480px; margin-bottom: 40px; }
+
+  /* ─── FEATURE CARDS ─── */
+  .features-grid { display: flex; flex-direction: column; gap: 14px; }
+  .feat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px;
+    transition: border-color .2s, transform .2s;
+  }
+  .feat-card:hover { border-color: rgba(160,32,240,0.3); transform: translateY(-2px); }
+  .feat-icon { font-size: 1.6rem; margin-bottom: 12px; }
+  .feat-title {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1rem; margin-bottom: 8px;
+  }
+  .feat-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.65; }
+
+  /* ─── STEPS ─── */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: flex; gap: 20px;
+    position: relative; padding-bottom: 32px;
+  }
+  .step:last-child { padding-bottom: 0; }
+  .step-left { display: flex; flex-direction: column; align-items: center; }
+  .step-num {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--grad1), var(--grad2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-weight: 800; font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .step-line {
+    width: 2px; flex: 1; min-height: 32px;
+    background: linear-gradient(to bottom, rgba(160,32,240,0.4), transparent);
+    margin-top: 8px;
+  }
+  .step:last-child .step-line { display: none; }
+  .step-content { padding-top: 8px; }
+  .step-title {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.05rem; margin-bottom: 8px;
+  }
+  .step-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.65; }
+
+  /* ─── ECOSYSTEM CARDS ─── */
+  .ecosystem-grid { display: flex; flex-direction: column; gap: 14px; }
+  .eco-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px;
+    position: relative; overflow: hidden;
+  }
+  .eco-badge {
+    display: inline-block; font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: .1em;
+    padding: 4px 10px; border-radius: 100px;
+    background: rgba(160,32,240,0.15);
+    color: #c07af0; margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .eco-badge.flagship {
+    background: linear-gradient(90deg, rgba(160,32,240,0.3), rgba(0,212,255,0.3));
+    color: var(--grad2);
+  }
+  .eco-timeline {
+    font-size: 0.75rem; color: var(--muted); margin-bottom: 10px;
+  }
+  .eco-icon { font-size: 1.8rem; margin-bottom: 12px; }
+  .eco-title {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.05rem; margin-bottom: 8px;
+  }
+  .eco-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.65; }
+
+  /* ─── CTA ─── */
+  .cta-section {
+    margin: 0 20px 64px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px; padding: 48px 28px;
+    text-align: center;
+    max-width: 600px; margin-left: auto; margin-right: auto;
+    position: relative; overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 400px; height: 200px;
+    background: radial-gradient(ellipse, rgba(160,32,240,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-section h2 { margin-bottom: 14px; }
+  .cta-section p { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+  .cta-btns { display: flex; flex-direction: column; gap: 12px; max-width: 280px; margin: 0 auto; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px 32px;
+    max-width: 640px; margin: 0 auto;
+  }
+  .footer-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .footer-brand span {
+    font-family: var(--font-head); font-weight: 700;
+    background: linear-gradient(90deg, var(--grad1), var(--grad2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .footer-desc { color: var(--muted); font-size: 0.85rem; margin-bottom: 32px; line-height: 1.6; }
+
+  .footer-cols {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 28px; margin-bottom: 32px;
+  }
+  .footer-col h4 {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 0.9rem; margin-bottom: 12px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .footer-col a {
+    color: var(--muted); text-decoration: none; font-size: 0.85rem;
+    transition: color .2s;
+  }
+  .footer-col a:hover { color: var(--text); }
+
+  .footer-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+    padding-top: 20px; border-top: 1px solid var(--border);
+  }
+  .footer-copy { font-size: 0.78rem; color: var(--muted); }
+  .social-links { display: flex; gap: 14px; }
+  .social-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 1rem; transition: color .2s;
+  }
+  .social-links a:hover { color: var(--text); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    width: 100%; max-width: 480px;
+    padding: 32px 24px 40px;
+    animation: slideUp .3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); } to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 40px; height: 4px; background: var(--border);
+    border-radius: 2px; margin: 0 auto 24px;
+  }
+  .modal h3 {
+    font-family: var(--font-head); font-weight: 800;
+    font-size: 1.4rem; margin-bottom: 6px;
+  }
+  .modal-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 24px; }
+  .input-field {
+    width: 100%; background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+    color: var(--text); font-family: var(--font-body);
+    font-size: 0.95rem; margin-bottom: 14px;
+    outline: none; transition: border-color .2s;
+  }
+  .input-field:focus { border-color: rgba(160,32,240,0.5); }
+  .input-field::placeholder { color: var(--muted); }
+  .modal-btn { width: 100%; }
+  .modal-divider {
+    text-align: center; color: var(--muted);
+    font-size: 0.8rem; margin: 16px 0;
+  }
+  .social-signin { display: flex; flex-direction: column; gap: 10px; }
+  .btn-social {
+    width: 100%; background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px 16px;
+    color: var(--text); font-family: var(--font-body);
+    font-size: 0.9rem; font-weight: 500; cursor: pointer;
+    transition: border-color .2s, background .2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .btn-social:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+  .btn-social svg { flex-shrink: 0; }
+  .signup-link {
+    text-align: center; color: var(--muted);
+    font-size: 0.82rem; margin-top: 18px;
+  }
+  .signup-link a { color: var(--grad2); text-decoration: none; }
+
+  /* ─── DESKTOP ─── */
+  @media (min-width: 640px) {
+    .hero-btns { flex-direction: row; max-width: none; }
+    .btn-primary, .btn-secondary { flex: 1; }
+    .stats { grid-template-columns: repeat(4, 1fr); max-width: 640px; }
+    .features-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .cta-btns { flex-direction: row; max-width: none; }
+    .hamburger { display: none; }
+    .nav-links { display: flex; }
+    .footer-cols { grid-template-columns: repeat(4, 1fr); }
+    .modal { border-radius: 24px; margin-bottom: 40px; }
+    .modal-overlay { align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="50" x2="100" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#a020f0"/>
+          <stop offset="100%" stop-color="#00d4ff"/>
+        </linearGradient>
+      </defs>
+      <!-- Left C shape (open rounded rectangle) -->
+      <path d="M38 18 C20 18 12 28 12 50 C12 72 20 82 38 82"
+            stroke="url(#lg)" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <!-- Right diamond/rounded square shape (open) -->
+      <path d="M52 18 L74 18 C83 18 88 23 88 32 L88 68 C88 77 83 82 74 82 L52 82"
+            stroke="url(#lg)" stroke-width="11" stroke-linecap="round" fill="none"
+            stroke-linejoin="round"/>
+    </svg>
+    <span>ChromePay</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#ecosystem">Ecosystem</a></li>
+    <li><a href="#">Docs</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <button class="btn-signin" onclick="openModal()">Sign In</button>
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="toggleMenu()">✕</button>
+  <a href="#features" onclick="toggleMenu()">Features</a>
+  <a href="#how" onclick="toggleMenu()">How It Works</a>
+  <a href="#ecosystem" onclick="toggleMenu()">Ecosystem</a>
+  <a href="#" onclick="toggleMenu()">Docs</a>
+  <button class="btn-primary" onclick="toggleMenu();openModal()">Sign In</button>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-badge">
+    <div class="hero-badge-dot"></div>
+    AI-Powered Payment Infrastructure
+  </div>
+
+  <h1>Crypto Payments <br><span class="gradient-text">That Think For You</span></h1>
+  <p class="hero-sub">AI-powered infrastructure for instant, borderless, multi-chain transactions. Send, receive, and automate payments across every chain.</p>
+
+  <div class="hero-btns">
+    <button class="btn-primary">Start Paying →</button>
+    <button class="btn-secondary">Integrate API</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-card"><div class="stat-value">$2.4B+</div><div class="stat-label">Volume Processed</div></div>
+  <div class="stat-card"><div class="stat-value">50ms</div><div class="stat-label">Avg. Settlement</div></div>
+  <div class="stat-card"><div class="stat-value">40+</div><div class="stat-label">Chains Supported</div></div>
+  <div class="stat-card"><div class="stat-value">99.99%</div><div class="stat-label">Uptime SLA</div></div>
+</div>
+
+<!-- CHAINS MARQUEE -->
+<div class="marquee-section">
+  <p class="marquee-label">Supported Networks</p>
+  <div style="overflow:hidden;">
+    <div class="marquee-track">
+      <span class="chain-pill">⟠ Ethereum</span>
+      <span class="chain-pill">◎ Solana</span>
+      <span class="chain-pill">⬡ BNB Chain</span>
+      <span class="chain-pill">⬟ Polygon</span>
+      <span class="chain-pill">🔺 Avalanche</span>
+      <span class="chain-pill">🔵 Arbitrum</span>
+      <span class="chain-pill">🔴 Optimism</span>
+      <span class="chain-pill">🔷 Base</span>
+      <span class="chain-pill">💎 TON</span>
+      <span class="chain-pill">🌊 Sui</span>
+      <span class="chain-pill">🅰 Aptos</span>
+      <span class="chain-pill">⚛ Cosmos</span>
+      <!-- duplicate for seamless loop -->
+      <span class="chain-pill">⟠ Ethereum</span>
+      <span class="chain-pill">◎ Solana</span>
+      <span class="chain-pill">⬡ BNB Chain</span>
+      <span class="chain-pill">⬟ Polygon</span>
+      <span class="chain-pill">🔺 Avalanche</span>
+      <span class="chain-pill">🔵 Arbitrum</span>
+      <span class="chain-pill">🔴 Optimism</span>
+      <span class="chain-pill">🔷 Base</span>
+      <span class="chain-pill">💎 TON</span>
+      <span class="chain-pill">🌊 Sui</span>
+      <span class="chain-pill">🅰 Aptos</span>
+      <span class="chain-pill">⚛ Cosmos</span>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <span class="section-tag">Core Features</span>
+  <h2>Built for the <span class="gradient-text">Future of Finance</span></h2>
+  <p class="section-sub">ChromePay combines AI intelligence with battle-tested infrastructure to deliver payments that route themselves, optimize fees, and adapt to every chain — automatically.</p>
+
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🤖</div>
+      <div class="feat-title">AI-Optimized Routing</div>
+      <div class="feat-desc">Our AI engine automatically selects the fastest, cheapest route across 40+ chains — no manual bridging, no failed transactions.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">⚡</div>
+      <div class="feat-title">Instant Settlement</div>
+      <div class="feat-desc">Sub-50ms finality on supported networks with real-time confirmation and end-to-end visibility.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔐</div>
+      <div class="feat-title">Non-Custodial</div>
+      <div class="feat-desc">Your keys, your assets. We never hold funds on your behalf — full sovereignty at every step.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🌐</div>
+      <div class="feat-title">Borderless</div>
+      <div class="feat-desc">Send stablecoins globally with no SWIFT fees or banking hours. Instant cross-border value transfer.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📡</div>
+      <div class="feat-title">Webhooks & API</div>
+      <div class="feat-desc">REST & WebSocket APIs with SDKs for Node, Python, Go, and more. Integrate in minutes.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <div class="feat-title">Real-Time Analytics</div>
+      <div class="feat-desc">Comprehensive dashboards with live transaction tracking, fee analytics, and AI-generated insights.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <span class="section-tag">How It Works</span>
+  <h2>Three Steps to <span class="gradient-text">Smarter Payments</span></h2>
+  <p class="section-sub">From integration to settlement in minutes. ChromePay handles the complexity so you don't have to.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">01</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-content">
+        <div class="step-title">Connect Your Wallet</div>
+        <div class="step-desc">Link any Web3 wallet or integrate via our REST API. Support for WalletConnect, MetaMask, Phantom, and 60+ others.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">02</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-content">
+        <div class="step-title">AI Selects the Route</div>
+        <div class="step-desc">Our engine analyzes gas fees, liquidity, and latency across all chains in real time to find the optimal path for your transaction.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">03</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-content">
+        <div class="step-title">Instant Settlement</div>
+        <div class="step-desc">Funds arrive in the destination wallet in seconds. Full audit trail and webhook confirmation sent to your endpoint.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section id="ecosystem">
+  <span class="section-tag">Ecosystem Expansion</span>
+  <h2>Future <span class="gradient-text">Products</span></h2>
+  <p class="section-sub">ChromePay is more than a payment gateway — it's the infrastructure layer for the entire on-chain economy.</p>
+
+  <div class="ecosystem-grid">
+    <div class="eco-card">
+      <span class="eco-badge">Coming Soon</span>
+      <div class="eco-timeline">Q3 2025</div>
+      <div class="eco-icon">💳</div>
+      <div class="eco-title">ChromePay Card</div>
+      <div class="eco-desc">Spend your crypto anywhere Visa is accepted. AI-powered auto-conversion at point of sale with zero hidden fees.</div>
+    </div>
+    <div class="eco-card">
+      <span class="eco-badge">Coming Soon</span>
+      <div class="eco-timeline">Q4 2025</div>
+      <div class="eco-icon">🖥️</div>
+      <div class="eco-title">ChromePOS Terminal</div>
+      <div class="eco-desc">Accept crypto payments in-store with our smart terminal. Supports tap-to-pay, QR, and NFC across all major chains.</div>
+    </div>
+    <div class="eco-card">
+      <span class="eco-badge">Coming Soon</span>
+      <div class="eco-timeline">Q1 2026</div>
+      <div class="eco-icon">🔄</div>
+      <div class="eco-title">Web3 Subscription Engine</div>
+      <div class="eco-desc">On-chain recurring payments for SaaS, content, and memberships. Smart contract-based billing with automatic retries.</div>
+    </div>
+    <div class="eco-card">
+      <span class="eco-badge">Coming Soon</span>
+      <div class="eco-timeline">Q1 2026</div>
+      <div class="eco-icon">💰</div>
+      <div class="eco-title">AI Payroll</div>
+      <div class="eco-desc">Automate salary disbursement in stablecoins or native tokens. Cross-border payroll with real-time FX optimization.</div>
+    </div>
+    <div class="eco-card">
+      <span class="eco-badge">Coming Soon</span>
+      <div class="eco-timeline">Q2 2026</div>
+      <div class="eco-icon">🎨</div>
+      <div class="eco-title">Creator Tipping</div>
+      <div class="eco-desc">Enable fans to tip creators directly on-chain. Plug-and-play widget for any platform with multi-token support.</div>
+    </div>
+    <div class="eco-card">
+      <span class="eco-badge">Coming Soon</span>
+      <div class="eco-timeline">Q2 2026</div>
+      <div class="eco-icon">🌍</div>
+      <div class="eco-title">Stablecoin Remittance</div>
+      <div class="eco-desc">Send money home in seconds. Dollar-pegged stablecoins with local off-ramps in 80+ countries at near-zero cost.</div>
+    </div>
+    <div class="eco-card" style="border-color: rgba(160,32,240,0.25); background: linear-gradient(135deg, rgba(160,32,240,0.08), rgba(0,212,255,0.05));">
+      <span class="eco-badge flagship">Flagship Product</span>
+      <div class="eco-timeline">Q3 2026</div>
+      <div class="eco-icon">🏦</div>
+      <div class="eco-title">AI Treasury Bot</div>
+      <div class="eco-desc">Your autonomous on-chain CFO. Monitors cash flow, rebalances portfolios, executes DeFi strategies, and reports in plain English — 24/7, with no human intervention required.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-glow"></div>
+  <h2>Ready to Build the <span class="gradient-text">Future of Payments?</span></h2>
+  <p>Join thousands of developers and businesses already using ChromePay to power their crypto payment flows.</p>
+  <div class="cta-btns">
+    <button class="btn-primary">Start Paying — It's Free</button>
+    <button class="btn-secondary">Read the Docs →</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="lg2" x1="0" y1="50" x2="100" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#a020f0"/>
+          <stop offset="100%" stop-color="#00d4ff"/>
+        </linearGradient>
+      </defs>
+      <path d="M38 18 C20 18 12 28 12 50 C12 72 20 82 38 82"
+            stroke="url(#lg2)" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M52 18 L74 18 C83 18 88 23 88 32 L88 68 C88 77 83 82 74 82 L52 82"
+            stroke="url(#lg2)" stroke-width="11" stroke-linecap="round" fill="none"
+            stroke-linejoin="round"/>
+    </svg>
+    <span>ChromePay</span>
+  </div>
+  <p class="footer-desc">AI-powered infrastructure for the on-chain economy. Move money at the speed of thought.</p>
+
+  <div class="footer-cols">
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#">Payment API</a></li>
+        <li><a href="#">ChromePay Card</a></li>
+        <li><a href="#">POS Terminal</a></li>
+        <li><a href="#">AI Treasury</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Developers</h4>
+      <ul>
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">SDK Reference</a></li>
+        <li><a href="#">Changelog</a></li>
+        <li><a href="#">Status</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 ChromePay Inc. All rights reserved.</span>
+    <div class="social-links">
+      <a href="#">𝕏</a>
+      <a href="#">Discord</a>
+      <a href="#">GitHub</a>
+      <a href="#">TG</a>
+    </div>
+  </div>
+</footer>
+
+<!-- SIGN IN MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Welcome back 👋</h3>
+    <p class="modal-sub">Enter your email address to continue</p>
+
+    <div id="step1">
+      <input class="input-field" type="email" placeholder="Email Address" id="emailInput">
+      <button class="btn-primary modal-btn" onclick="nextStep()">Continue →</button>
+      <div class="modal-divider">or continue with</div>
+      <div class="social-signin">
+        <button class="btn-social">
+          <svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            <path fill="none" d="M0 0h48v48H0z"/>
+          </svg>
+          Continue with Google
+        </button>
+        <button class="btn-social">
+          <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          Continue with GitHub
+        </button>
+      </div>
+      <p class="signup-link">Don't have an account? <a href="#">Sign up for free</a></p>
+    </div>
+
+    <div id="step2" style="display:none;">
+      <button onclick="prevStep()" style="background:none;border:none;color:var(--muted);font-size:0.85rem;cursor:pointer;margin-bottom:16px;padding:0;">← Back</button>
+      <p class="modal-sub" style="margin-top:0;">Enter your password</p>
+      <input class="input-field" type="password" placeholder="Password">
+      <button class="btn-primary modal-btn">Sign In →</button>
+      <p class="signup-link"><a href="#">Forgot password?</a></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+  function openModal() {
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modalOverlay')) {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+  }
+  function nextStep() {
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = 'block';
+  }
+  function prevStep() {
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step1').style.display = 'block';
+  }
+</script>
+</body>
+</html>
